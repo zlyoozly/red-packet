@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e54d42"/>
+      <stop offset="100%" style="stop-color:#f37b73"/>
+    </linearGradient>
+  </defs>
+  <!-- 红包外框 -->
+  <rect x="15" y="10" width="70" height="80" rx="8" fill="url(#redGrad)"/>
+  <!-- 金色封条 -->
+  <rect x="15" y="35" width="70" height="20" fill="#f5a623"/>
+  <!-- 金色圆形装饰 -->
+  <circle cx="50" cy="45" r="12" fill="#ffd700"/>
+  <!-- 元字符号 -->
+  <text x="50" y="51" text-anchor="middle" font-size="14" font-weight="bold" fill="#e54d42">¥</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e54d42"/>
+      <stop offset="100%" style="stop-color:#f37b73"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" fill="#fff" rx="40"/>
+  <rect x="28" y="18" width="124" height="144" rx="14" fill="url(#redGrad)"/>
+  <rect x="28" y="65" width="124" height="38" fill="#f5a623"/>
+  <circle cx="90" cy="84" r="22" fill="#ffd700"/>
+  <text x="90" y="92" text-anchor="middle" font-size="26" font-weight="bold" fill="#e54d42">¥</text>
+</svg>
