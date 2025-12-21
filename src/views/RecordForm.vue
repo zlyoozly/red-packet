@@ -134,7 +134,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onActivated, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { RadioGroup as VanRadioGroup, Radio as VanRadio } from 'vant'
@@ -146,6 +146,9 @@ const router = useRouter()
 
 const isEdit = computed(() => !!route.params.id)
 const recordId = computed(() => route.params.id ? Number(route.params.id) : null)
+
+// 记录上次加载的ID，避免重复加载
+let lastLoadedId = null
 
 // 表单数据
 const form = ref({
@@ -252,8 +255,29 @@ async function onSubmit() {
   }
 }
 
-// 加载编辑数据
-onMounted(async () => {
+// 重置表单为默认值
+function resetForm() {
+  const now = new Date()
+  form.value = {
+    type: 'receive',
+    person: '',
+    amount: '',
+    date: now,
+    remark: ''
+  }
+  pickerDate.value = [
+    String(now.getFullYear()),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ]
+  pickerTime.value = [
+    String(now.getHours()).padStart(2, '0'),
+    String(now.getMinutes()).padStart(2, '0')
+  ]
+}
+
+// 加载记录数据
+async function loadRecord() {
   // 从URL参数获取默认类型
   const typeParam = route.query.type
   if (typeParam && ['receive', 'send'].includes(typeParam)) {
@@ -265,6 +289,12 @@ onMounted(async () => {
 
   // 编辑模式加载数据
   if (isEdit.value && recordId.value) {
+    // 如果ID没变，不重复加载
+    if (lastLoadedId === recordId.value) {
+      return
+    }
+    lastLoadedId = recordId.value
+
     const record = await recordsDB.get(recordId.value)
     if (record) {
       form.value = {
@@ -287,8 +317,25 @@ onMounted(async () => {
         String(d.getMinutes()).padStart(2, '0')
       ]
     }
+  } else {
+    // 新增模式，重置表单
+    if (lastLoadedId !== null) {
+      resetForm()
+    }
+    lastLoadedId = null
+  }
+}
+
+// 监听路由参数变化
+watch(() => route.params.id, (newId, oldId) => {
+  if (newId !== oldId) {
+    lastLoadedId = null // 重置，强制重新加载
+    loadRecord()
   }
 })
+
+onMounted(loadRecord)
+onActivated(loadRecord)
 </script>
 
 <style scoped>
