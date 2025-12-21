@@ -277,25 +277,22 @@ function resetForm() {
 }
 
 // 加载记录数据
-async function loadRecord() {
-  // 从URL参数获取默认类型
-  const typeParam = route.query.type
-  if (typeParam && ['receive', 'send'].includes(typeParam)) {
-    form.value.type = typeParam
+async function loadRecord(forceReload = false) {
+  const currentId = recordId.value
+
+  // 如果ID没变且不是强制刷新，跳过
+  if (!forceReload && lastLoadedId === currentId) {
+    return
   }
 
   // 加载往来对象建议
   personSuggestions.value = await personsDB.getAll()
 
   // 编辑模式加载数据
-  if (isEdit.value && recordId.value) {
-    // 如果ID没变，不重复加载
-    if (lastLoadedId === recordId.value) {
-      return
-    }
-    lastLoadedId = recordId.value
+  if (isEdit.value && currentId) {
+    lastLoadedId = currentId
 
-    const record = await recordsDB.get(recordId.value)
+    const record = await recordsDB.get(currentId)
     if (record) {
       form.value = {
         type: record.type,
@@ -319,23 +316,25 @@ async function loadRecord() {
     }
   } else {
     // 新增模式，重置表单
-    if (lastLoadedId !== null) {
-      resetForm()
-    }
     lastLoadedId = null
+    resetForm()
+
+    // 从URL参数获取默认类型
+    const typeParam = route.query.type
+    if (typeParam && ['receive', 'send'].includes(typeParam)) {
+      form.value.type = typeParam
+    }
   }
 }
 
-// 监听路由参数变化
-watch(() => route.params.id, (newId, oldId) => {
-  if (newId !== oldId) {
-    lastLoadedId = null // 重置，强制重新加载
-    loadRecord()
+onMounted(() => loadRecord(true))
+
+onActivated(() => {
+  // 每次激活时检查ID是否变化，强制重新加载
+  if (lastLoadedId !== recordId.value) {
+    loadRecord(true)
   }
 })
-
-onMounted(loadRecord)
-onActivated(loadRecord)
 </script>
 
 <style scoped>
