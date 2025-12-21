@@ -7,25 +7,48 @@
     <div class="card">
       <div class="card-title">自然语言导入说明</div>
       <div class="import-tips">
-        <p>每行输入一条红包记录，系统将自动识别：</p>
+        <p>支持两种输入格式：</p>
+        <p><b>格式一：</b>每行一条完整记录</p>
         <ul>
-          <li><b>金额</b>：100元、200块、￥500</li>
-          <li><b>类型</b>：收到、发给、给、收、发</li>
-          <li><b>人名</b>：自动识别往来对象</li>
-          <li><b>日期</b>：2024-1-15、1月15日、春节、昨天</li>
+          <li>春节收到爸爸200元红包</li>
+          <li>发给小王100元结婚红包</li>
+        </ul>
+        <p><b>格式二：</b>标题行 + 批量记录（推荐）</p>
+        <ul>
+          <li>第一行写事由，后面每行写「人名：金额」</li>
         </ul>
       </div>
     </div>
 
     <!-- 示例 -->
     <div class="card">
-      <div class="card-title">输入示例</div>
-      <div class="example-list">
+      <div class="card-header">
+        <span class="card-title">输入示例</span>
+        <div class="example-tabs">
+          <span
+            class="example-tab"
+            :class="{ active: exampleType === 'batch' }"
+            @click="exampleType = 'batch'"
+          >批量格式</span>
+          <span
+            class="example-tab"
+            :class="{ active: exampleType === 'single' }"
+            @click="exampleType = 'single'"
+          >单条格式</span>
+        </div>
+      </div>
+      <div v-if="exampleType === 'batch'" class="example-list">
+        <div class="example-item">宝宝第一次回千岛湖/衢州</div>
+        <div class="example-item">公公：880</div>
+        <div class="example-item">阿姨：200</div>
+        <div class="example-item">舅妈：200</div>
+        <div class="example-item">外婆：500</div>
+        <div class="example-item">奶奶：400</div>
+      </div>
+      <div v-else class="example-list">
         <div class="example-item">春节收到爸爸200元红包</div>
         <div class="example-item">发给小王100元结婚红包</div>
         <div class="example-item">昨天张三给我500块生日红包</div>
-        <div class="example-item">2024年1月15日 李四 收 200</div>
-        <div class="example-item">中秋 给奶奶 发红包 300元</div>
       </div>
       <van-button size="small" plain @click="fillExample">
         使用示例填充
@@ -128,15 +151,23 @@ const router = useRouter()
 const inputText = ref('')
 const parsedResults = ref({ success: [], failed: [] })
 const importing = ref(false)
+const exampleType = ref('batch')
 
-const exampleText = `春节收到爸爸200元红包
+const batchExampleText = `宝宝第一次回千岛湖/衢州
+公公：880
+阿姨：200
+舅妈：200
+外婆：500
+奶奶：400
+爸爸：1000
+妈妈：600`
+
+const singleExampleText = `春节收到爸爸200元红包
 发给小王100元结婚红包
-昨天张三给我500块生日红包
-2024年1月15日 收到李四200元
-中秋 给奶奶 发红包 300元`
+昨天张三给我500块生日红包`
 
 function fillExample() {
-  inputText.value = exampleText
+  inputText.value = exampleType.value === 'batch' ? batchExampleText : singleExampleText
 }
 
 function parseInput() {
@@ -208,6 +239,26 @@ async function doImport() {
 
 .import-tips li {
   margin: 4px 0;
+}
+
+.example-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.example-tab {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #f2f3f5;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.example-tab.active {
+  background: var(--red-packet-primary);
+  color: #fff;
 }
 
 .example-list {

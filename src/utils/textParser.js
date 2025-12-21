@@ -376,6 +376,68 @@ export function parseLine(text) {
 }
 
 /**
+ * 检测是否为简单格式行（人名：金额 或 人名 金额）
+ */
+function isSimpleFormatLine(line) {
+  // 匹配 "公公：880" 或 "公公:880" 或 "公公 880" 格式
+  return /^[\u4e00-\u9fa5a-zA-Z]{1,8}[\s:：]\s*\d+(?:\.\d{1,2})?$/.test(line.trim())
+}
+
+/**
+ * 解析简单格式行
+ */
+function parseSimpleLine(line, context = {}) {
+  const match = line.trim().match(/^([\u4e00-\u9fa5a-zA-Z]+)[\s:：]\s*(\d+(?:\.\d{1,2})?)$/)
+  if (!match) return null
+
+  const person = match[1].trim()
+  const amount = parseFloat(match[2])
+
+  if (!person || isNaN(amount) || amount <= 0) return null
+
+  return {
+    success: true,
+    data: {
+      type: context.type || 'receive',
+      person: person,
+      amount: amount,
+      date: context.date || new Date(),
+      remark: context.remark || ''
+    },
+    original: line
+  }
+}
+
+/**
+ * 解析标题行，提取上下文信息
+ */
+function parseContextLine(line) {
+  const context = {
+    type: 'receive', // 默认收红包
+    date: new Date(),
+    remark: ''
+  }
+
+  // 检测类型
+  if (/发|给|送|支出|随礼/.test(line)) {
+    context.type = 'send'
+  } else if (/收|进|入/.test(line)) {
+    context.type = 'receive'
+  }
+
+  // 尝试提取日期
+  const dateResult = parseDate(line)
+  if (dateResult) {
+    context.date = dateResult
+  }
+
+  // 提取备注（整行作为备注）
+  context.remark = line.trim()
+
+  return context
+}
+
+/**
  * 解析多行文本
  */
 export function parseText(text) {
@@ -392,7 +454,48 @@ export function parseText(text) {
   const success = []
   const failed = []
 
-  for (const line of lines) {
+  // 检测是否为批量格式（标题行 + 多条简单格式记录）
+  // 判断条件：第一行不是简单格式，后面有多行简单格式
+  let context = null
+  let isBatchMode = false
+
+  if (lines.length >= 2) {
+    const firstLineIsSimple = isSimpleFormatLine(lines[0])
+    const hasMultipleSimpleLines = lines.slice(1).filter(isSimpleFormatLine).length >= 1
+
+    if (!firstLineIsSimple && hasMultipleSimpleLines) {
+      isBatchMode = true
+      context = parseContextLine(lines[0])
+    }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+
+    // 批量模式下，跳过第一行（标题行）
+    if (isBatchMode && i === 0) {
+      continue
+    }
+
+    // 尝试简单格式解析
+    if (isSimpleFormatLine(line)) {
+      const result = parseSimpleLine(line, context || {})
+      if (result && result.success) {
+        success.push(result)
+        continue
+      }
+    }
+
+    // 检查是否是新的上下文行（非简单格式，且后面跟着简单格式）
+    if (!isSimpleFormatLine(line) && i < lines.length - 1) {
+      const nextLinesAreSimple = lines.slice(i + 1).some(isSimpleFormatLine)
+      if (nextLinesAreSimple) {
+        context = parseContextLine(line)
+        continue
+      }
+    }
+
+    // 常规解析
     const result = parseLine(line)
     if (!result) continue
 

@@ -45,7 +45,7 @@
           >
             <div class="record-item" @click="editRecord(record.id)">
               <div class="record-icon" :class="'record-icon-' + record.type">
-                <van-icon :name="record.type === 'receive' ? 'down' : 'upgrade'" />
+                {{ record.type === 'receive' ? '收' : '发' }}
               </div>
               <div class="record-info">
                 <div class="record-person">{{ record.person }}</div>
@@ -60,13 +60,15 @@
             </div>
 
             <template #right>
-              <van-button
-                square
-                type="danger"
-                text="删除"
-                class="delete-btn"
-                @click="deleteRecord(record)"
-              />
+              <div class="swipe-action-wrapper">
+                <van-button
+                  square
+                  type="danger"
+                  text="删除"
+                  class="delete-btn"
+                  @click="deleteRecord(record)"
+                />
+              </div>
             </template>
           </van-swipe-cell>
         </div>
@@ -163,12 +165,20 @@ onActivated(() => {
   background: var(--bg-color);
 }
 
+.swipe-action-wrapper {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
 .delete-btn {
   height: 100%;
+  min-height: 72px;
 }
 
 :deep(.van-swipe-cell__right) {
-  height: auto;
+  display: flex;
+  align-items: center;
 }
 
 .record-item {

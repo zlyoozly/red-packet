@@ -28,15 +28,11 @@
     <div class="card">
       <div class="quick-actions">
         <div class="action-item" @click="$router.push('/record/add?type=receive')">
-          <div class="action-icon receive">
-            <van-icon name="down" />
-          </div>
+          <div class="action-icon receive">收</div>
           <span>收红包</span>
         </div>
         <div class="action-item" @click="$router.push('/record/add?type=send')">
-          <div class="action-icon send">
-            <van-icon name="upgrade" />
-          </div>
+          <div class="action-icon send">发</div>
           <span>发红包</span>
         </div>
         <div class="action-item" @click="$router.push('/import')">
@@ -66,26 +62,41 @@
       </div>
 
       <div v-else class="record-list">
-        <div
+        <van-swipe-cell
           v-for="record in recentRecords"
           :key="record.id"
-          class="record-item"
-          @click="$router.push(`/record/edit/${record.id}`)"
         >
-          <div class="record-icon" :class="'record-icon-' + record.type">
-            <van-icon :name="record.type === 'receive' ? 'down' : 'upgrade'" />
-          </div>
-          <div class="record-info">
-            <div class="record-person">{{ record.person }}</div>
-            <div class="record-meta">{{ formatDate(record.date, 'MM-DD HH:mm') }}</div>
-          </div>
-          <div class="record-amount">
-            <div class="amount" :class="'amount-' + record.type">
-              {{ record.type === 'receive' ? '+' : '-' }}{{ formatAmount(record.amount) }}
+          <div
+            class="record-item"
+            @click="$router.push(`/record/edit/${record.id}`)"
+          >
+            <div class="record-icon" :class="'record-icon-' + record.type">
+              {{ record.type === 'receive' ? '收' : '发' }}
             </div>
-            <div v-if="record.remark" class="record-remark">{{ record.remark }}</div>
+            <div class="record-info">
+              <div class="record-person">{{ record.person }}</div>
+              <div class="record-meta">{{ formatDate(record.date, 'MM-DD HH:mm') }}</div>
+            </div>
+            <div class="record-amount">
+              <div class="amount" :class="'amount-' + record.type">
+                {{ record.type === 'receive' ? '+' : '-' }}{{ formatAmount(record.amount) }}
+              </div>
+              <div v-if="record.remark" class="record-remark">{{ record.remark }}</div>
+            </div>
           </div>
-        </div>
+
+          <template #right>
+            <div class="swipe-action-wrapper">
+              <van-button
+                square
+                type="danger"
+                text="删除"
+                class="delete-btn"
+                @click="deleteRecord(record)"
+              />
+            </div>
+          </template>
+        </van-swipe-cell>
       </div>
     </div>
 
@@ -98,6 +109,7 @@
 
 <script setup>
 import { ref, onMounted, onActivated } from 'vue'
+import { showConfirmDialog, showToast } from 'vant'
 import { recordsDB } from '@/db'
 import { formatAmount, formatDate } from '@/utils/format'
 
@@ -113,6 +125,22 @@ async function loadData() {
   stats.value = await recordsDB.getStats()
   const records = await recordsDB.getPage(1, 5)
   recentRecords.value = records
+}
+
+async function deleteRecord(record) {
+  try {
+    await showConfirmDialog({
+      title: '确认删除',
+      message: `确定要删除与"${record.person}"的这条红包记录吗？`
+    })
+
+    await recordsDB.delete(record.id)
+    recentRecords.value = recentRecords.value.filter(r => r.id !== record.id)
+    stats.value = await recordsDB.getStats()
+    showToast('删除成功')
+  } catch {
+    // 取消删除
+  }
 }
 
 onMounted(loadData)
@@ -145,7 +173,8 @@ onActivated(loadData)
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 20px;
+  font-weight: 600;
   margin-bottom: 8px;
 }
 
@@ -197,5 +226,21 @@ onActivated(loadData)
 .record-list {
   margin: 0 -16px;
   padding: 0 16px;
+}
+
+.swipe-action-wrapper {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.delete-btn {
+  height: 100%;
+  min-height: 72px;
+}
+
+:deep(.van-swipe-cell__right) {
+  display: flex;
+  align-items: center;
 }
 </style>
