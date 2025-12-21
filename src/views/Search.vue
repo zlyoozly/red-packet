@@ -69,8 +69,8 @@
       <div v-else-if="results.length > 0" class="card">
         <div class="result-header">
           <span>找到 {{ results.length }} 条记录</span>
-          <span class="result-amount">
-            总额：{{ formatAmount(totalAmount) }} 元
+          <span class="result-amount" :class="netAmount >= 0 ? 'amount-receive' : 'amount-send'">
+            轧差：{{ netAmount >= 0 ? '+' : '' }}{{ formatAmount(netAmount) }} 元
           </span>
         </div>
 
@@ -81,7 +81,7 @@
           @click="$router.push(`/record/edit/${record.id}`)"
         >
           <div class="record-icon" :class="'record-icon-' + record.type">
-            <van-icon :name="record.type === 'receive' ? 'down' : 'upgrade'" />
+            {{ record.type === 'receive' ? '收' : '发' }}
           </div>
           <div class="record-info">
             <div class="record-person">{{ record.person }}</div>
@@ -230,8 +230,11 @@ const hasFilter = computed(() => {
     filterMaxAmount.value
 })
 
-const totalAmount = computed(() => {
-  return results.value.reduce((sum, r) => sum + r.amount, 0)
+const netAmount = computed(() => {
+  return results.value.reduce((sum, r) => {
+    // 收红包为正，发红包为负
+    return sum + (r.type === 'receive' ? r.amount : -r.amount)
+  }, 0)
 })
 
 function openDatePicker(target) {
@@ -319,7 +322,6 @@ function applyFilter() {
 }
 
 .result-amount {
-  color: var(--red-packet-primary);
   font-weight: 500;
 }
 
