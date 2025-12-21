@@ -8,9 +8,7 @@
       <div class="card-title">总览统计</div>
       <div class="overview-stats">
         <div class="overview-item">
-          <div class="overview-icon receive">
-            <van-icon name="down" />
-          </div>
+          <div class="overview-icon receive">收</div>
           <div class="overview-info">
             <div class="overview-label">收红包</div>
             <div class="overview-value amount-receive">{{ formatAmount(stats.totalReceive) }} 元</div>
@@ -18,9 +16,7 @@
           </div>
         </div>
         <div class="overview-item">
-          <div class="overview-icon send">
-            <van-icon name="upgrade" />
-          </div>
+          <div class="overview-icon send">发</div>
           <div class="overview-info">
             <div class="overview-label">发红包</div>
             <div class="overview-value amount-send">{{ formatAmount(stats.totalSend) }} 元</div>
@@ -76,7 +72,7 @@
               {{ person.balance >= 0 ? '+' : '' }}{{ formatAmount(person.balance) }}
             </div>
             <div class="balance-label">
-              {{ person.balance >= 0 ? '对方欠我' : '我欠对方' }}
+              {{ person.balance >= 0 ? '我欠对方' : '对方欠我' }}
             </div>
           </div>
         </div>
@@ -127,7 +123,7 @@
             class="record-item"
           >
             <div class="record-icon" :class="'record-icon-' + record.type">
-              <van-icon :name="record.type === 'receive' ? 'down' : 'upgrade'" />
+              {{ record.type === 'receive' ? '收' : '发' }}
             </div>
             <div class="record-info">
               <div class="record-person">{{ record.type === 'receive' ? '收红包' : '发红包' }}</div>
@@ -311,7 +307,8 @@ onActivated(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 16px;
+  font-weight: 600;
   margin-right: 12px;
 }
 
