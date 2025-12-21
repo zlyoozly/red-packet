@@ -44,6 +44,12 @@ const routes = [
     meta: { title: '导入数据' }
   },
   {
+    path: '/import/text',
+    name: 'TextImport',
+    component: () => import('@/views/TextImport.vue'),
+    meta: { title: '文本导入' }
+  },
+  {
     path: '/settings',
     name: 'Settings',
     component: () => import('@/views/Settings.vue'),

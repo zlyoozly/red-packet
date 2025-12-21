@@ -3,6 +3,33 @@
     <!-- 导航栏 -->
     <van-nav-bar title="导入数据" left-arrow @click-left="$router.back()" />
 
+    <!-- 导入方式选择 -->
+    <div class="card">
+      <div class="card-title">选择导入方式</div>
+      <div class="import-methods">
+        <div class="method-item" @click="currentMethod = 'excel'">
+          <div class="method-icon excel" :class="{ active: currentMethod === 'excel' }">
+            <van-icon name="description" />
+          </div>
+          <div class="method-info">
+            <div class="method-name">Excel导入</div>
+            <div class="method-desc">从Excel表格导入数据</div>
+          </div>
+          <van-icon v-if="currentMethod === 'excel'" name="success" class="method-check" />
+        </div>
+        <div class="method-item" @click="goTextImport">
+          <div class="method-icon text">
+            <van-icon name="edit" />
+          </div>
+          <div class="method-info">
+            <div class="method-name">文本导入</div>
+            <div class="method-desc">自然语言输入红包记录</div>
+          </div>
+          <van-icon name="arrow" class="method-arrow" />
+        </div>
+      </div>
+    </div>
+
     <!-- 导入说明 -->
     <div class="card">
       <div class="card-title">Excel导入说明</div>
@@ -101,6 +128,11 @@ const fileList = ref([])
 const previewData = ref([])
 const errors = ref([])
 const importing = ref(false)
+const currentMethod = ref('excel')
+
+function goTextImport() {
+  router.push('/import/text')
+}
 
 // 下载模板
 function downloadTemplate() {
@@ -465,5 +497,76 @@ async function doImport() {
 
 .error-list p {
   margin: 4px 0;
+}
+
+.import-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.method-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.method-item:hover {
+  border-color: var(--red-packet-primary);
+}
+
+.method-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-right: 12px;
+}
+
+.method-icon.excel {
+  background: linear-gradient(135deg, #07c160 0%, #38d882 100%);
+  color: #fff;
+}
+
+.method-icon.excel.active {
+  box-shadow: 0 2px 8px rgba(7, 193, 96, 0.4);
+}
+
+.method-icon.text {
+  background: linear-gradient(135deg, #1989fa 0%, #4ba5fc 100%);
+  color: #fff;
+}
+
+.method-info {
+  flex: 1;
+}
+
+.method-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.method-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.method-check {
+  color: var(--red-packet-success);
+  font-size: 20px;
+}
+
+.method-arrow {
+  color: var(--text-secondary);
+  font-size: 16px;
 }
 </style>
